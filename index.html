@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stanza sensoriale: Suoni e musica</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX'); // <-- paste the Italian GA4 Measurement ID here AND in the line above
+  </script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 2rem;
+      max-width: 800px;
+    }
+    h1 { font-size: 2.1rem; margin-bottom: 0.5rem; }
+    h2 { font-size: 1.6rem; margin-top: 2rem; }
+    p { line-height: 1.5; }
+    ul { list-style: none; padding: 0; }
+    li { margin: 0.3rem 0; }
+    button { margin-left: 0.5rem; }
+    .current { font-weight: bold; }
+    .player-section { margin-bottom: 3rem; border-top: 1px solid #ccc; padding-top: 1.5rem; }
+    .audio-row { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; margin-bottom: 2rem; }
+    .track-list { margin-bottom: 0.5rem; }
+    #header-banner { display: block; width: 100%; height: 120px; overflow: hidden; margin: 0 0 1.5rem 0; }
+    #header-banner img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 60%; }
+    a,a:visited { color: #0066cc; text-decoration: underline; }
+    /* copied from index.html */
+    .instrument-image {
+      display: block;
+      max-width: 400px;
+      width: 100%;
+      height: auto;
+      margin: 1rem 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="header-banner">
+    <img src="images/header_image.jpg" alt="Intestazione della stanza sensoriale">
+  </div>
+  <h1>Stanza sensoriale: Suoni e musica</h1>
+  <p>
+    <!-- Put your intro / explainer text for the whole experience here. -->
+    Questa stanza sensoriale offre una selezione di esperienze di ascolto, pensate per il vostro bambino. In base alle sue preferenze, è possibile scegliere tra suoni immersivi della natura, musica rilassante o una serie di attività ritmiche interattive.
+  </p>
+  <p>
+    Per un corretto funzionamento, si prega di ricaricare la pagina prima di proseguire.
+  </p>
+  <!-- ==================== PLAYER 1: SETUP ==================== -->
+  <section id="player1" class="player-section">
+    <h2>Configurazione</h2>
+    <p>
+      <!-- Explainer text specific to Player 1 goes here. -->
+      Prima di iniziare le attività, regolate il volume dell’altoparlante dall’iPad. La voce deve essere udibile a un volume equivalente a quello di una conversazione tra persone.
+    </p>
+    <div class="audio-row">
+      <ul id="track-list-1" class="track-list"></ul>
+      <audio id="audio-1" controls style="width: 100%;">
+        Il browser non supporta la riproduzione audio.
+      </audio>
+    </div>
+  </section>
+  <!-- ============ TABLE OF CONTENTS / JUMP TO A SECTION ============== -->
+  <p><strong>Sezioni disponibili</strong></p>
+  <ul id="jump-links">
+    <li><a href="#player2">Suoni della natura</a></li>
+    <li><a href="#player3">Musica rilassante</a></li>
+    <li><a href="#player4">Attività ritmiche</a></li>
+  </ul>
+
+  <!-- Divider to keep Players 2-4 grouped -->
+  <div id="rotating-sections">
+
+    <!-- ==================== PLAYER 2: NATURAL SOUNDSCAPES ==================== -->
+    <section id="player2" class="player-section">
+      <h2>Paesaggi sonori naturali</h2>
+      <!-- new section header image -->
+      <img src="images/naturesounds.png"
+           alt="Illustrazione di paesaggi sonori naturali"
+           class="instrument-image">
+      <p>
+        <!-- Explainer text specific to Player 2 goes here. -->
+        Le registrazioni di suoni naturali comprendono il suono di acqua che scorre, il canto degli uccelli e il suono della foresta.
+      </p>
+
+      <div class="audio-row">
+        <ul id="track-list-2" class="track-list"></ul>
+        <audio id="audio-2" controls style="width: 100%;">
+          Il browser non supporta la riproduzione audio.
+        </audio>
+      </div>
+
+      <!-- Optional: Google Form embed for Player 2 -->
+      <!-- <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSeckoUJuqzqd4FMARBviXKVZTmVBYbxlWePCtvTMFyqMJG5mw/viewform?usp=header"
+              width="100%" height="800" frameborder="0" marginheight="0" marginwidth="0">
+        Loading…
+      </iframe> -->
+    </section>
+
+    <!-- ==================== PLAYER 3: SOOTHING MUSIC ==================== -->
+    <section id="player3" class="player-section">
+      <h2>Musica rilassante</h2>
+      <!-- new section header image -->
+      <img src="images/soothingmusic.png"
+           alt="Illustrazione che rappresenta la musica rilassante"
+           class="instrument-image">
+      <p>
+        <!-- Explainer text specific to Player 3 goes here. -->
+        I brani di musica rilassante sono stati composti da musicisti professionisti, appositamente per persone nello spettro autistico.
+      </p>
+
+      <div class="audio-row">
+        <ul id="track-list-3" class="track-list"></ul>
+        <audio id="audio-3" controls style="width: 100%;">
+          Il browser non supporta la riproduzione audio.
+        </audio>
+      </div>
+
+      <!-- Optional: Google Form embed for Player 3 -->
+      <!-- <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSe_nDMUMav_dNYnbnqqAMe5M2SGDIQQ_fxtEDqVOE_XT5u58w/viewform?usp=header"
+              width="100%" height="600" frameborder="0" marginheight="0" marginwidth="0">
+        Loading…
+      </iframe> -->
+    </section>
+
+    <!-- ==================== PLAYER 4: RHYTHM ACTIVITIES ==================== -->
+    <section id="player4" class="player-section">
+      <h2>Attività ritmiche</h2>
+      <!-- new section header image -->
+      <img src="images/rhythmactivities.png"
+           alt="Illustrazione di attività ritmiche e strumenti"
+           class="instrument-image">
+      <p>
+        <!-- Explainer text specific to Player 4 goes here. -->
+        Le attività ritmiche sono state ideate da musicisti e medici professionisti per l’utilizzo da parte di persone nello spettro autistico. Potete far seguire il ritmo al bambino utilizzando le mani.
+      </p>
+
+      <div class="audio-row">
+        <ul id="track-list-4" class="track-list"></ul>
+        <audio id="audio-4" controls style="width: 100%;">
+          Il browser non supporta la riproduzione audio.
+        </audio>
+      </div>
+
+      <!-- Optional: Google Form embed for Player 4 -->
+      <!-- <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSedzCz31yhqFoT2Wzcf5vqOz9QhFmnwGli6psdoTR973MfM3g/viewform?usp=header"
+              width="100%" height="600" frameborder="0" marginheight="0" marginwidth="0">
+        Loading…
+      </iframe> -->
+    </section>
+  </div>
+  <!-- ======= ROTATE SECTIONS BY CALENDAR WEEK ======= -->
+  <script>
+    // Rotate sections 2–4 once per calendar week
+    (function rotateSectionsByWeek() {
+      const container = document.getElementById('rotating-sections');
+      const sectionIds = ['player2', 'player3', 'player4'];
+      const permutations = [
+        ['player2', 'player3', 'player4'],
+        ['player2', 'player4', 'player3'],
+        ['player3', 'player2', 'player4'],
+        ['player3', 'player4', 'player2'],
+        ['player4', 'player2', 'player3'],
+        ['player4', 'player3', 'player2']
+      ];
+      const baseline = new Date('2025-01-01T00:00:00Z');
+      const now = new Date();
+      const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+      const weeksSince = Math.floor((now - baseline) / msPerWeek);
+      const permIndex = ((weeksSince % permutations.length) + permutations.length) % permutations.length;
+      const orderThisWeek = permutations[permIndex];
+
+      const jumpList = document.getElementById('jump-links');
+      if (jumpList) {
+        const linkMap = {
+          'player2': jumpList.querySelector('a[href="#player2"]')?.parentElement,
+          'player3': jumpList.querySelector('a[href="#player3"]')?.parentElement,
+          'player4': jumpList.querySelector('a[href="#player4"]')?.parentElement
+        };
+        orderThisWeek.forEach(id => {
+          const li = linkMap[id];
+          if (li) jumpList.appendChild(li);
+        });
+      }
+      const sections = {};
+      sectionIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) sections[id] = el;
+      });
+
+      let insertAfter = null;
+      orderThisWeek.forEach(id => {
+        const section = sections[id];
+        if (section) {
+          if (!insertAfter) {
+            container.insertBefore(section, container.firstChild);
+          } else {
+            container.insertBefore(section, insertAfter.nextSibling);
+          }
+          insertAfter = section;
+        }
+      });
+    })();
+  </script>
+  <script>
+    // ===== Shared GA helper: direct GA4 events from this page =====
+    function sendGAEvent(eventName, params) {
+      if (typeof gtag === 'function') {
+        gtag('event', eventName, params);
+      }
+    }
+    // ===== Player configuration data (Italian version; track ids match the English site) =====
+    const players = [
+      {
+        id: 1,
+        title: 'Configurazione',
+        audioElementId: 'audio-1',
+        listElementId: 'track-list-1',
+        tracks: [
+          {
+            id: 'p1_track1',
+            title: 'Configurazione dell’altoparlante',
+            url: 'audio/VO_Intro_IT.mp3'
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Paesaggi sonori naturali',
+        audioElementId: 'audio-2',
+        listElementId: 'track-list-2',
+        tracks: [
+          {
+            id: 'p2_track1',
+            title: 'Suono della natura 1: Lago nella foresta',
+            url: 'audio/Nature9.mp3'
+          },
+          {
+            id: 'p2_track2',
+            title: 'Suono della natura 2: Canto di uccelli e grilli',
+            url: 'audio/Nature5.mp3'
+          },
+          {
+            id: 'p2_track3',
+            title: 'Suono della natura 3: Vento tra gli alberi',
+            url: 'audio/Nature14.mp3'
+          },
+          {
+            id: 'p2_track4',
+            title: 'Suono della natura 4: Tortora',
+            url: 'audio/Nature6.mp3'
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Musica rilassante',
+        audioElementId: 'audio-3',
+        listElementId: 'track-list-3',
+        tracks: [
+          {
+            id: 'p3_track1',
+            title: 'Brano 1: Piano Waves',
+            url: 'audio/Piano6.mp3'
+          },
+          {
+            id: 'p3_track2',
+            title: 'Brano 2: Esplorazione alla chitarra',
+            url: 'audio/Piano_Guitar.mp3'
+          },
+          {
+            id: 'p3_track3',
+            title: 'Brano 3: Piano Stasis',
+            url: 'audio/Piano13.mp3'
+          },
+          {
+            id: 'p3_track4',
+            title: 'Brano 4: Marimba song',
+            url: 'audio/Marimba_alt.mp3'
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Attività ritmiche',
+        audioElementId: 'audio-4',
+        listElementId: 'track-list-4',
+        tracks: [
+          {
+            id: 'p4_vo1',
+            title: 'Come eseguire questa attività: Parte 1',
+            url: 'audio/VO1_IT.mp3'
+          },
+          {
+            id: 'p4_vo2',
+            title: 'Come eseguire questa attività: Parte 2',
+            url: 'audio/VO2_IT.mp3'
+          },
+          {
+            id: 'p4_track1',
+            title: 'Attività 1: Marcia delle campane',
+            url: 'audio/Rhythm1.mp3'
+          },
+          {
+            id: 'p4_track2',
+            title: 'Attività 2: arpeggi di marimba',
+            url: 'audio/Rhythm2.mp3'
+          },
+          {
+            id: 'p4_track3',
+            title: 'Attività 3: Jazz rallentato',
+            url: 'audio/Rhythm3.mp3'
+          },
+          {
+            id: 'p4_vo3',
+            title: 'Come eseguire questa attività: Parte 3',
+            url: 'audio/VO3_IT.mp3'
+          },
+          {
+            id: 'p4_track4',
+            title: 'Attività 4: percussioni libere',
+            url: 'audio/Rhythm0.mp3'
+          }
+        ]
+      }
+    ];
+    // ===== Implementation for each player (full tracking on all) =====
+    const allPlayerAudios = [];
+    players.forEach(setupPlayer);
+    function setupPlayer(player) {
+      const audio = document.getElementById(player.audioElementId);
+      const trackList = document.getElementById(player.listElementId);
+      allPlayerAudios.push(audio);
+      let currentTrackIndex = 0;
+      let progressMilestonesSent = new Set();
+      let lastReportedTime = 0;
+      let lastKnownTime = 0;
+      let trackCompleted = false;
+      // FIX: track_start is now emitted from the audio 'play' lifecycle (see the
+      // 'play' listener below), latched with this flag so it fires exactly once per
+      // listen — no matter how playback was started (custom button, native controls,
+      // spacebar, preloaded first track, or auto-advance).
+      let startSent = false;
+      function renderTrackList() {
+        trackList.innerHTML = '';
+        player.tracks.forEach((track, index) => {
+          const li = document.createElement('li');
+          li.textContent = track.title;
+          if (index === currentTrackIndex) li.classList.add('current');
+          const playBtn = document.createElement('button');
+          playBtn.textContent = 'Riproduci';
+          playBtn.addEventListener('click', () => {
+            playTrack(index);
+          });
+          li.appendChild(playBtn);
+          trackList.appendChild(li);
+        });
+      }
+      function updateCurrentTrackHighlight() {
+        [...trackList.children].forEach((li, index) => {
+          li.classList.toggle('current', index === currentTrackIndex);
+        });
+      }
+      function getCurrentTrack() {
+        return player.tracks[currentTrackIndex];
+      }
+      function sendTrackStartEvent(track) {
+        sendGAEvent('track_start', {
+          track_id: track.id,
+          track_name: track.title,
+          player_id: player.id,
+          player_title: player.title
+        });
+      }
+      function sendTrackProgressEvent(track, percent) {
+        sendGAEvent('track_progress', {
+          track_id: track.id,
+          track_name: track.title,
+          player_id: player.id,
+          player_title: player.title,
+          progress_percent: percent
+        });
+      }
+      function sendTrackCompleteEvent(track) {
+        sendGAEvent('track_complete', {
+          track_id: track.id,
+          track_name: track.title,
+          player_id: player.id,
+          player_title: player.title
+        });
+      }
+      function sendTrackListeningProgress(duration, isEnded = false) {
+        const track = getCurrentTrack();
+        if (!track || !duration || isNaN(duration)) return;
+        const listenedSeconds = Math.round(lastKnownTime);
+        const percent = Math.max(
+          0,
+          Math.min(100, Math.round((listenedSeconds / duration) * 100))
+        );
+        sendGAEvent('track_progress_detail', {
+          track_id: track.id,
+          track_name: track.title,
+          player_id: player.id,
+          player_title: player.title,
+          listened_seconds: listenedSeconds,
+          listened_percent: percent,
+          ended: isEnded
+        });
+        if ((isEnded || percent >= 90) && !trackCompleted) {
+          trackCompleted = true;
+          sendTrackCompleteEvent(track);
+        }
+      }
+      function pauseOtherPlayers() {
+        allPlayerAudios.forEach(a => {
+          if (a !== audio && !a.paused) {
+            a.pause();
+          }
+        });
+      }
+      function playTrack(index) {
+        currentTrackIndex = index;
+        const track = getCurrentTrack();
+        progressMilestonesSent.clear();
+        lastReportedTime = 0;
+        lastKnownTime = 0;
+        trackCompleted = false;
+        pauseOtherPlayers();
+        audio.pause();
+        audio.currentTime = 0;
+        audio.src = track.url;
+        audio.load();
+        const onCanPlay = () => {
+          audio.removeEventListener('canplay', onCanPlay);
+          audio.play().catch(err => {
+            console.warn('Audio play error:', err);
+          });
+        };
+        audio.addEventListener('canplay', onCanPlay);
+        updateCurrentTrackHighlight();
+        // FIX: do NOT send track_start here. The 'play' listener below emits it once
+        // playback actually begins, so button plays, native-control plays, and
+        // auto-advance all count consistently (and only once).
+        startSent = false;
+      }
+
+      audio.addEventListener('play', () => {
+        pauseOtherPlayers();
+        // FIX: a play that begins at the very start of a track = a fresh listen.
+        // Re-arm the per-listen counters so native-control replays and the preloaded
+        // first track are counted too (these never go through playTrack()).
+        if (audio.currentTime < 1) {
+          progressMilestonesSent.clear();
+          lastReportedTime = 0;
+          trackCompleted = false;
+          startSent = false;
+        }
+        // Emit exactly one track_start per listen. Guarded by startSent so resuming
+        // after a pause does not double-count.
+        if (!startSent) {
+          startSent = true;
+          sendTrackStartEvent(getCurrentTrack());
+        }
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        if (!audio.duration || isNaN(audio.duration)) return;
+        const track = getCurrentTrack();
+        const percent = (audio.currentTime / audio.duration) * 100;
+        lastKnownTime = audio.currentTime;
+        [25, 50, 75].forEach(milestone => {
+          if (percent >= milestone && !progressMilestonesSent.has(milestone)) {
+            progressMilestonesSent.add(milestone);
+            sendTrackProgressEvent(track, milestone);
+          }
+        });
+        if (audio.currentTime - lastReportedTime >= 5) {
+          lastReportedTime = audio.currentTime;
+          sendTrackListeningProgress(audio.duration, false);
+        }
+      });
+      audio.addEventListener('pause', () => {
+        if (!audio.duration || isNaN(audio.duration)) return;
+        lastKnownTime = audio.currentTime;
+        sendTrackListeningProgress(audio.duration, false);
+      });
+      audio.addEventListener('ended', () => {
+        if (!audio.duration || isNaN(audio.duration)) return;
+        lastKnownTime = audio.duration;
+        sendTrackListeningProgress(audio.duration, true);
+        if (currentTrackIndex < player.tracks.length - 1) {
+          playTrack(currentTrackIndex + 1);
+        }
+      });
+      renderTrackList();
+      if (player.tracks.length > 0) {
+        audio.src = player.tracks[0].url;
+      }
+    }
+    // SPACEBAR TOGGLE – controls whichever audio is focused (or first as fallback)
+    window.addEventListener('keydown', (event) => {
+      const tag = event.target.tagName.toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      if (event.code === 'Space' || event.keyCode === 32) {
+        event.preventDefault();
+        const active = document.activeElement;
+        let audio = null;
+        if (active && active.tagName.toLowerCase() === 'audio') {
+          audio = active;
+        } else {
+          audio = document.querySelector('audio');
+        }
+        if (audio) {
+          if (audio.paused) {
+            audio.play();
+          } else {
+            audio.pause();
+          }
+        }
+      }
+    });
+  </script>
+  <p style="margin-top: 2rem; font-size: 0.9rem; color: #555;">
+    In caso di difficoltà tecniche con questo sito, o se qualcosa non sembra funzionare correttamente,
+    contattare Sam Ostroff all’indirizzo
+    <a href="mailto:samueljostroff@gmail.com">samueljostroff@gmail.com</a>.
+  </p>
+</body>
+</html>
