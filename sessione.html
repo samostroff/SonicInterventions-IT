@@ -63,23 +63,17 @@
       @keyframes sessionBreath { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
     }
     .session-clock { font-variant-numeric: tabular-nums; font-weight: 600; }
-    .session-new { text-align: right; }
-    .session-new small { display: block; color: #567; font-size: 0.9rem; margin-bottom: 0.3rem; }
-    .session-soft-btn {
-      margin: 0; font-size: 1.05rem; padding: 0.6rem 1.1rem; border-radius: 12px;
-      border: 1px solid #9fb3cf; background: #fff; color: #2c3e50; cursor: pointer;
-    }
-    .session-soft-btn.confirm { background: #fff7e6; border-color: #e2c27a; }
-    .session-end-card {
-      margin: 2.5rem 0 1rem; padding: 1.25rem; border-radius: 18px;
-      background: #f3f6fb; border: 1px solid #d6deec; text-align: center;
-    }
-    .session-end-card p { margin: 0 0 0.75rem; color: #456; }
+    .session-live small { display: block; color: #567; font-size: 0.95rem; margin-top: 0.25rem; }
     .session-end-btn {
-      margin: 0; font-size: 1.3rem; font-weight: 600; padding: 0.9rem 2rem;
+      margin: 0; font-size: 1.35rem; font-weight: 600; padding: 0.85rem 1.6rem;
       border-radius: 16px; border: 0; background: #5b6f8c; color: #fff; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08); flex: none; width: 18rem; white-space: nowrap;
     }
-    .session-done { font-size: 1.1rem; color: #2f6f5f; }
+    .session-end-btn:active { transform: scale(0.99); }
+    .session-end-btn.confirm { background: #fff7e6; color: #6b4e12; box-shadow: inset 0 0 0 2px #e2c27a; font-size: 1.05rem; padding-left: 0.5rem; padding-right: 0.5rem; }
+    #session-active { flex-wrap: nowrap; }
+    #session-active .session-live { flex: 1; min-width: 0; }
+    .session-hint.done { color: #2f6f5f; font-weight: 600; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -88,17 +82,15 @@
   <div id="session-bar" class="session-bar" role="region" aria-label="Sessione">
     <div id="session-idle">
       <button type="button" id="session-start-btn" class="session-big-btn">▶&nbsp; Inizia sessione</button>
-      <p class="session-hint">Toccate qui all’inizio di ogni visita.</p>
+      <p id="session-hint" class="session-hint">Toccate qui all’inizio di ogni visita.</p>
     </div>
     <div id="session-active" class="session-status" hidden>
       <div class="session-live" aria-live="polite">
         <span class="session-dot" aria-hidden="true"></span>
-        <span>Sessione in corso · <span id="session-clock" class="session-clock">0:00</span></span>
+        <span>Sessione in corso · <span id="session-clock" class="session-clock">0:00</span>
+          <small>Appena arrivati? Toccate «Termina», poi «Inizia».</small></span>
       </div>
-      <div class="session-new">
-        <small>Siete appena arrivati? Iniziate una nuova sessione.</small>
-        <button type="button" id="session-new-btn" class="session-soft-btn">Nuova sessione</button>
-      </div>
+      <button type="button" id="session-end-btn" class="session-end-btn">■&nbsp; Termina sessione</button>
     </div>
   </div>
   <div id="header-banner">
@@ -276,7 +268,8 @@
       const SESSION_IDLE_MIN = 30;
       const KEY = 'roomSession';
       let s = null;                 // {id, startedAt, lastActivity, plays}
-      let confirmTimer = null;
+      let confirmTimer = null, doneTimer = null;
+      const HINT = 'Toccate qui all’inizio di ogni visita.';
       function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
       function save() { try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch (e) {} }
       function newId() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -319,9 +312,12 @@
         document.getElementById('session-idle').hidden = on;
         document.getElementById('session-active').hidden = !on;
         document.getElementById('session-bar').classList.toggle('active', on);
-        document.getElementById('session-end-active').hidden = !on;
-        document.getElementById('session-end-done').hidden = on || !justEnded;
-        document.getElementById('session-end-idle').hidden = on || !!justEnded;
+        const hint = document.getElementById('session-hint');
+        clearTimeout(doneTimer);
+        if (justEnded) {
+          hint.textContent = 'Sessione terminata. Grazie!'; hint.classList.add('done');
+          doneTimer = setTimeout(() => { hint.textContent = HINT; hint.classList.remove('done'); }, 6000);
+        } else if (!on) { hint.textContent = HINT; hint.classList.remove('done'); }
         if (on) document.getElementById('session-clock').textContent = fmt(Date.now() - s.startedAt);
       }
       function checkIdle() {
@@ -332,17 +328,18 @@
         checkIdle();
         render();
         document.getElementById('session-start-btn').addEventListener('click', () => start('button'));
-        document.getElementById('session-end-btn').addEventListener('click', () => { stopListening(); end('button'); render(true); });
-        const nb = document.getElementById('session-new-btn');
-        nb.addEventListener('click', () => {
-          if (!nb.classList.contains('confirm')) {
-            nb.classList.add('confirm'); nb.textContent = 'Toccate di nuovo per confermare';
-            clearTimeout(confirmTimer);
-            confirmTimer = setTimeout(() => { nb.classList.remove('confirm'); nb.textContent = 'Nuova sessione'; }, 4000);
+        // One button ends the visit. A second tap confirms, so a stray touch doesn't end it.
+        const eb = document.getElementById('session-end-btn');
+        const EB = eb.innerHTML;
+        function resetEnd() { clearTimeout(confirmTimer); eb.classList.remove('confirm'); eb.innerHTML = EB; }
+        eb.addEventListener('click', () => {
+          if (!eb.classList.contains('confirm')) {
+            eb.classList.add('confirm'); eb.textContent = 'Toccate di nuovo per terminare';
+            clearTimeout(confirmTimer); confirmTimer = setTimeout(resetEnd, 4000);
             return;
           }
-          clearTimeout(confirmTimer); nb.classList.remove('confirm'); nb.textContent = 'Nuova sessione';
-          stopListening(); end('new_session'); start('new_session');
+          resetEnd();
+          stopListening(); end('button'); render(true);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
         setInterval(() => { checkIdle(); if (s) document.getElementById('session-clock').textContent = fmt(Date.now() - s.startedAt); }, 1000);
@@ -358,7 +355,7 @@
   <script>
     // ===== Shared GA helper: direct GA4 events from this page =====
     // ===== Page version: change this date whenever you upload a new index.html =====
-    const PAGE_VERSION = '2026-12-14c-sessione';
+    const PAGE_VERSION = '2026-12-14d-sessione';
     function sendGAEvent(eventName, params) {
       // Every track event belongs to the current room session; playing a track with no session open starts one.
       if (window.RoomSession && eventName !== 'track_end') RoomSession.touch(eventName === 'track_start');
@@ -763,15 +760,6 @@
       }
     });
   </script>
-  <!-- ==================== SESSION END (bottom) ==================== -->
-  <div id="session-end-card" class="session-end-card">
-    <div id="session-end-active" hidden>
-      <p>La visita è finita?</p>
-      <button type="button" id="session-end-btn" class="session-end-btn">Termina sessione</button>
-    </div>
-    <p id="session-end-done" class="session-done" hidden>Sessione terminata. Grazie!</p>
-    <p id="session-end-idle" hidden>Nessuna sessione in corso. Per iniziare, toccate «Inizia sessione» in alto.</p>
-  </div>
   <p style="margin-top: 2rem; font-size: 0.9rem; color: #555;">
     In caso di difficoltà tecniche con questo sito, o se qualcosa non sembra funzionare correttamente,
     contattare il Dott. Alessandro Morganti all’indirizzo
