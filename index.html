@@ -5,12 +5,12 @@
   <title>Stanza sensoriale: Suoni e musica</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <!-- Google Analytics 4 -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-F4R2VCJ359"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-XXXXXXXXXX'); // <-- paste the Italian GA4 Measurement ID here AND in the line above
+    gtag('config', 'G-F4R2VCJ359');
   </script>
   <style>
     body {
@@ -211,11 +211,16 @@
   </script>
   <script>
     // ===== Shared GA helper: direct GA4 events from this page =====
+    // ===== Page version: change this date whenever you upload a new index.html =====
+    const PAGE_VERSION = '2026-12-14';
     function sendGAEvent(eventName, params) {
       if (typeof gtag === 'function') {
-        gtag('event', eventName, params);
+        gtag('event', eventName, Object.assign({ code_version: PAGE_VERSION }, params));
       }
     }
+    // Every open player can close its current listen (when another section starts or the page is hidden)
+    const listenClosers = [];
+    function closeAllListens(reason) { listenClosers.forEach(fn => fn(reason)); }
     // ===== Player configuration data (Italian version; track ids match the English site) =====
     const players = [
       {
@@ -343,6 +348,26 @@
       // listen — no matter how playback was started (custom button, native controls,
       // spacebar, preloaded first track, or auto-advance).
       let startSent = false;
+      // One "listen" = one play of one track, from start until it ends, is switched or the page closes.
+      let playId = null, listenOpen = false, playedSec = 0, lastT = 0, maxPct = 0;
+      function newPlayId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+      function endListen(reason) {
+        if (!listenOpen) return;
+        listenOpen = false;
+        const track = getCurrentTrack();
+        sendGAEvent('track_end', {
+          track_id: track.id,
+          track_name: track.title,
+          player_id: player.id,
+          player_title: player.title,
+          play_id: playId,
+          end_reason: reason,
+          listened_seconds: Math.round(playedSec),
+          listened_percent: Math.round(maxPct),
+          transport_type: 'beacon'
+        });
+      }
+      listenClosers.push(endListen);
       function renderTrackList() {
         trackList.innerHTML = '';
         player.tracks.forEach((track, index) => {
@@ -371,7 +396,8 @@
           track_id: track.id,
           track_name: track.title,
           player_id: player.id,
-          player_title: player.title
+          player_title: player.title,
+          play_id: playId
         });
       }
       function sendTrackProgressEvent(track, percent) {
@@ -380,7 +406,8 @@
           track_name: track.title,
           player_id: player.id,
           player_title: player.title,
-          progress_percent: percent
+          progress_percent: percent,
+          play_id: playId
         });
       }
       function sendTrackCompleteEvent(track) {
@@ -388,7 +415,8 @@
           track_id: track.id,
           track_name: track.title,
           player_id: player.id,
-          player_title: player.title
+          player_title: player.title,
+          play_id: playId
         });
       }
       function sendTrackListeningProgress(duration, isEnded = false) {
@@ -406,7 +434,8 @@
           player_title: player.title,
           listened_seconds: listenedSeconds,
           listened_percent: percent,
-          ended: isEnded
+          ended: isEnded,
+          play_id: playId
         });
         if ((isEnded || percent >= 90) && !trackCompleted) {
           trackCompleted = true;
@@ -414,6 +443,7 @@
         }
       }
       function pauseOtherPlayers() {
+        listenClosers.forEach(fn => { if (fn !== endListen) fn('switched_section'); });
         allPlayerAudios.forEach(a => {
           if (a !== audio && !a.paused) {
             a.pause();
@@ -421,6 +451,7 @@
         });
       }
       function playTrack(index) {
+        endListen('switched');
         currentTrackIndex = index;
         const track = getCurrentTrack();
         progressMilestonesSent.clear();
@@ -460,7 +491,13 @@
         // Emit exactly one track_start per listen. Guarded by startSent so resuming
         // after a pause does not double-count.
         if (!startSent) {
+          endListen('restarted');
           startSent = true;
+          playId = newPlayId();
+          listenOpen = true;
+          playedSec = 0;
+          maxPct = 0;
+          lastT = audio.currentTime;
           sendTrackStartEvent(getCurrentTrack());
         }
       });
@@ -470,6 +507,10 @@
         const track = getCurrentTrack();
         const percent = (audio.currentTime / audio.duration) * 100;
         lastKnownTime = audio.currentTime;
+        const dt = audio.currentTime - lastT;
+        if (dt > 0 && dt < 1.5) playedSec += dt;   // count only real playback, not seeks
+        lastT = audio.currentTime;
+        if (listenOpen) maxPct = Math.max(maxPct, percent);
         [25, 50, 75].forEach(milestone => {
           if (percent >= milestone && !progressMilestonesSent.has(milestone)) {
             progressMilestonesSent.add(milestone);
@@ -481,6 +522,7 @@
           sendTrackListeningProgress(audio.duration, false);
         }
       });
+      audio.addEventListener('seeked', () => { lastT = audio.currentTime; });
       audio.addEventListener('pause', () => {
         if (!audio.duration || isNaN(audio.duration)) return;
         lastKnownTime = audio.currentTime;
@@ -490,6 +532,8 @@
         if (!audio.duration || isNaN(audio.duration)) return;
         lastKnownTime = audio.duration;
         sendTrackListeningProgress(audio.duration, true);
+        maxPct = 100;
+        endListen('ended');
         if (currentTrackIndex < player.tracks.length - 1) {
           playTrack(currentTrackIndex + 1);
         }
@@ -499,6 +543,43 @@
         audio.src = player.tracks[0].url;
       }
     }
+    // ===== Daily refresh at local midnight, plus a check that this isn't an outdated cached copy =====
+    (function () {
+      const loadedDay = new Date().toDateString();
+      function anyPlaying() {
+        return [...document.querySelectorAll('audio')].some(a => !a.paused && !a.ended);
+      }
+      function freshReload() {
+        // the ?v= makes the iPad fetch a fresh copy instead of reusing a cached one
+        location.replace(location.pathname + '?v=' + Date.now() + location.hash);
+      }
+      function reloadIfNewDay() {
+        if (new Date().toDateString() === loadedDay) return;
+        if (anyPlaying()) { setTimeout(reloadIfNewDay, 60 * 1000); return; } // never interrupt a track
+        freshReload();
+      }
+      function msToMidnight() {
+        const now = new Date(), next = new Date(now);
+        next.setHours(24, 0, 5, 0);
+        return next - now;
+      }
+      (function schedule() { setTimeout(() => { reloadIfNewDay(); schedule(); }, msToMidnight()); })();
+      // iPads pause timers while asleep, so also check whenever the page comes back into view
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reloadIfNewDay(); });
+      window.addEventListener('pageshow', reloadIfNewDay);
+      // If a newer version is live on GitHub, load it (only when nothing is playing)
+      fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.text())
+        .then(t => {
+          const m = t.match(/PAGE_VERSION = '([^']+)'/);
+          if (m && m[1] !== PAGE_VERSION && !anyPlaying()) freshReload();
+        })
+        .catch(() => {});
+      // Close any open listen when the page is hidden or closed
+      window.addEventListener('pagehide', () => closeAllListens('page_closed'));
+      document.addEventListener('visibilitychange', () => { if (document.hidden && !anyPlaying()) closeAllListens('page_hidden'); });
+    })();
+
     // SPACEBAR TOGGLE – controls whichever audio is focused (or first as fallback)
     window.addEventListener('keydown', (event) => {
       const tag = event.target.tagName.toLowerCase();
