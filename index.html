@@ -212,7 +212,7 @@
   <script>
     // ===== Shared GA helper: direct GA4 events from this page =====
     // ===== Page version: change this date whenever you upload a new index.html =====
-    const PAGE_VERSION = '2026-12-14';
+    const PAGE_VERSION = '2026-12-14b';
     function sendGAEvent(eventName, params) {
       if (typeof gtag === 'function') {
         gtag('event', eventName, Object.assign({ code_version: PAGE_VERSION }, params));
@@ -350,6 +350,9 @@
       let startSent = false;
       // One "listen" = one play of one track, from start until it ends, is switched or the page closes.
       let playId = null, listenOpen = false, playedSec = 0, lastT = 0, maxPct = 0;
+      // How the current listen began: 'tapped' (a Riproduci button), 'autoplay' (the previous track ended
+      // and this one followed on its own) or 'player_controls' (the audio bar's own play button).
+      let pendingStartMethod = null, listenStartMethod = null;
       function newPlayId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
       function endListen(reason) {
         if (!listenOpen) return;
@@ -362,6 +365,7 @@
           player_title: player.title,
           play_id: playId,
           end_reason: reason,
+          start_method: listenStartMethod,
           listened_seconds: Math.round(playedSec),
           listened_percent: Math.round(maxPct),
           transport_type: 'beacon'
@@ -377,7 +381,7 @@
           const playBtn = document.createElement('button');
           playBtn.textContent = 'Riproduci';
           playBtn.addEventListener('click', () => {
-            playTrack(index);
+            playTrack(index, 'tapped');
           });
           li.appendChild(playBtn);
           trackList.appendChild(li);
@@ -397,7 +401,8 @@
           track_name: track.title,
           player_id: player.id,
           player_title: player.title,
-          play_id: playId
+          play_id: playId,
+          start_method: listenStartMethod
         });
       }
       function sendTrackProgressEvent(track, percent) {
@@ -450,8 +455,9 @@
           }
         });
       }
-      function playTrack(index) {
+      function playTrack(index, method) {
         endListen('switched');
+        pendingStartMethod = method || null;
         currentTrackIndex = index;
         const track = getCurrentTrack();
         progressMilestonesSent.clear();
@@ -498,6 +504,8 @@
           playedSec = 0;
           maxPct = 0;
           lastT = audio.currentTime;
+          listenStartMethod = pendingStartMethod || 'player_controls';
+          pendingStartMethod = null;
           sendTrackStartEvent(getCurrentTrack());
         }
       });
@@ -535,7 +543,7 @@
         maxPct = 100;
         endListen('ended');
         if (currentTrackIndex < player.tracks.length - 1) {
-          playTrack(currentTrackIndex + 1);
+          playTrack(currentTrackIndex + 1, 'autoplay');
         }
       });
       renderTrackList();
