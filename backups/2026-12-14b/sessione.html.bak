@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Stanza sensoriale: Suoni e musica (sessioni)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-F4R2VCJ359"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-F4R2VCJ359');
+  </script>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 2rem;
+      max-width: 800px;
+    }
+    h1 { font-size: 2.1rem; margin-bottom: 0.5rem; }
+    h2 { font-size: 1.6rem; margin-top: 2rem; }
+    p { line-height: 1.5; }
+    ul { list-style: none; padding: 0; }
+    li { margin: 0.3rem 0; }
+    button { margin-left: 0.5rem; }
+    .current { font-weight: bold; }
+    .player-section { margin-bottom: 3rem; border-top: 1px solid #ccc; padding-top: 1.5rem; }
+    .audio-row { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; margin-bottom: 2rem; }
+    .track-list { margin-bottom: 0.5rem; }
+    #header-banner { display: block; width: 100%; height: 120px; overflow: hidden; margin: 0 0 1.5rem 0; }
+    #header-banner img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 60%; }
+    a,a:visited { color: #0066cc; text-decoration: underline; }
+    /* copied from index.html */
+    .instrument-image {
+      display: block;
+      max-width: 400px;
+      width: 100%;
+      height: auto;
+      margin: 1rem 0;
+    }
+    /* ===== Session controls (sessione.html) ===== */
+    .session-bar {
+      position: sticky; top: 0; z-index: 50;
+      margin: -2rem -2rem 1.5rem -2rem; padding: 1rem 2rem;
+      background: #eef6f3; border-bottom: 1px solid #cfe3dc;
+    }
+    .session-bar.active { background: #f3f6fb; border-bottom-color: #d6deec; }
+    .session-big-btn {
+      display: block; width: 100%; margin: 0;
+      font-size: 1.6rem; font-weight: 600; letter-spacing: 0.02em;
+      padding: 1.1rem 1rem; border: 0; border-radius: 18px;
+      background: #3f8f7b; color: #fff; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .session-big-btn:active { transform: scale(0.99); }
+    .session-hint { margin: 0.5rem 0 0; text-align: center; color: #456; font-size: 1rem; }
+    .session-status { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .session-live { display: flex; align-items: center; gap: 0.6rem; font-size: 1.25rem; color: #2c3e50; }
+    .session-dot { width: 12px; height: 12px; border-radius: 50%; background: #4f9a86; flex: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .session-dot { animation: sessionBreath 3s ease-in-out infinite; }
+      @keyframes sessionBreath { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    }
+    .session-clock { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .session-new { text-align: right; }
+    .session-new small { display: block; color: #567; font-size: 0.9rem; margin-bottom: 0.3rem; }
+    .session-soft-btn {
+      margin: 0; font-size: 1.05rem; padding: 0.6rem 1.1rem; border-radius: 12px;
+      border: 1px solid #9fb3cf; background: #fff; color: #2c3e50; cursor: pointer;
+    }
+    .session-soft-btn.confirm { background: #fff7e6; border-color: #e2c27a; }
+    .session-end-card {
+      margin: 2.5rem 0 1rem; padding: 1.25rem; border-radius: 18px;
+      background: #f3f6fb; border: 1px solid #d6deec; text-align: center;
+    }
+    .session-end-card p { margin: 0 0 0.75rem; color: #456; }
+    .session-end-btn {
+      margin: 0; font-size: 1.3rem; font-weight: 600; padding: 0.9rem 2rem;
+      border-radius: 16px; border: 0; background: #5b6f8c; color: #fff; cursor: pointer;
+    }
+    .session-done { font-size: 1.1rem; color: #2f6f5f; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- ==================== SESSION BAR (top, always visible) ==================== -->
+  <div id="session-bar" class="session-bar" role="region" aria-label="Sessione">
+    <div id="session-idle">
+      <button type="button" id="session-start-btn" class="session-big-btn">▶&nbsp; Inizia sessione</button>
+      <p class="session-hint">Toccate qui all’inizio di ogni visita.</p>
+    </div>
+    <div id="session-active" class="session-status" hidden>
+      <div class="session-live" aria-live="polite">
+        <span class="session-dot" aria-hidden="true"></span>
+        <span>Sessione in corso · <span id="session-clock" class="session-clock">0:00</span></span>
+      </div>
+      <div class="session-new">
+        <small>Siete appena arrivati? Iniziate una nuova sessione.</small>
+        <button type="button" id="session-new-btn" class="session-soft-btn">Nuova sessione</button>
+      </div>
+    </div>
+  </div>
+  <div id="header-banner">
+    <img src="images/header_image.jpg" alt="Intestazione della stanza sensoriale">
+  </div>
+  <h1>Stanza sensoriale: Suoni e musica</h1>
+  <p>
+    <!-- Put your intro / explainer text for the whole experience here. -->
+    Questa stanza sensoriale offre una selezione di esperienze di ascolto, pensate per il vostro bambino. In base alle sue preferenze, è possibile scegliere tra suoni immersivi della natura, musica rilassante o una serie di attività ritmiche interattive.
+  </p>
+  <p>
+    Per un corretto funzionamento, si prega di ricaricare la pagina prima di proseguire.
+  </p>
+  <!-- ==================== PLAYER 1: SETUP ==================== -->
+  <section id="player1" class="player-section">
+    <h2>Configurazione</h2>
+    <p>
+      <!-- Explainer text specific to Player 1 goes here. -->
+      Prima di iniziare le attività, regolate il volume dell’altoparlante dall’iPad. La voce deve essere udibile a un volume equivalente a quello di una conversazione tra persone.
+    </p>
+    <div class="audio-row">
+      <ul id="track-list-1" class="track-list"></ul>
+      <audio id="audio-1" controls style="width: 100%;">
+        Il browser non supporta la riproduzione audio.
+      </audio>
+    </div>
+  </section>
+  <!-- ============ TABLE OF CONTENTS / JUMP TO A SECTION ============== -->
+  <p><strong>Sezioni disponibili</strong></p>
+  <ul id="jump-links">
+    <li><a href="#player2">Suoni della natura</a></li>
+    <li><a href="#player3">Musica rilassante</a></li>
+    <li><a href="#player4">Attività ritmiche</a></li>
+  </ul>
+
+  <!-- Divider to keep Players 2-4 grouped -->
+  <div id="rotating-sections">
+
+    <!-- ==================== PLAYER 2: NATURAL SOUNDSCAPES ==================== -->
+    <section id="player2" class="player-section">
+      <h2>Paesaggi sonori naturali</h2>
+      <!-- new section header image -->
+      <img src="images/naturesounds.png"
+           alt="Illustrazione di paesaggi sonori naturali"
+           class="instrument-image">
+      <p>
+        <!-- Explainer text specific to Player 2 goes here. -->
+        Le registrazioni di suoni naturali comprendono il suono di acqua che scorre, il canto degli uccelli e il suono della foresta.
+      </p>
+
+      <div class="audio-row">
+        <ul id="track-list-2" class="track-list"></ul>
+        <audio id="audio-2" controls style="width: 100%;">
+          Il browser non supporta la riproduzione audio.
+        </audio>
+      </div>
+
+      <!-- Optional: Google Form embed for Player 2 -->
+      <!-- <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSeckoUJuqzqd4FMARBviXKVZTmVBYbxlWePCtvTMFyqMJG5mw/viewform?usp=header"
+              width="100%" height="800" frameborder="0" marginheight="0" marginwidth="0">
+        Loading…
+      </iframe> -->
+    </section>
+
+    <!-- ==================== PLAYER 3: SOOTHING MUSIC ==================== -->
+    <section id="player3" class="player-section">
+      <h2>Musica rilassante</h2>
+      <!-- new section header image -->
+      <img src="images/soothingmusic.png"
+           alt="Illustrazione che rappresenta la musica rilassante"
+           class="instrument-image">
+      <p>
+        <!-- Explainer text specific to Player 3 goes here. -->
+        I brani di musica rilassante sono stati composti da musicisti professionisti, appositamente per persone nello spettro autistico.
+      </p>
+
+      <div class="audio-row">
+        <ul id="track-list-3" class="track-list"></ul>
+        <audio id="audio-3" controls style="width: 100%;">
+          Il browser non supporta la riproduzione audio.
+        </audio>
+      </div>
+
+      <!-- Optional: Google Form embed for Player 3 -->
+      <!-- <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSe_nDMUMav_dNYnbnqqAMe5M2SGDIQQ_fxtEDqVOE_XT5u58w/viewform?usp=header"
+              width="100%" height="600" frameborder="0" marginheight="0" marginwidth="0">
+        Loading…
+      </iframe> -->
+    </section>
+
+    <!-- ==================== PLAYER 4: RHYTHM ACTIVITIES ==================== -->
+    <section id="player4" class="player-section">
+      <h2>Attività ritmiche</h2>
+      <!-- new section header image -->
+      <img src="images/rhythmactivities.png"
+           alt="Illustrazione di attività ritmiche e strumenti"
+           class="instrument-image">
+      <p>
+        <!-- Explainer text specific to Player 4 goes here. -->
+        Le attività ritmiche sono state ideate da musicisti e medici professionisti per l’utilizzo da parte di persone nello spettro autistico. Potete far seguire il ritmo al bambino utilizzando le mani.
+      </p>
+
+      <div class="audio-row">
+        <ul id="track-list-4" class="track-list"></ul>
+        <audio id="audio-4" controls style="width: 100%;">
+          Il browser non supporta la riproduzione audio.
+        </audio>
+      </div>
+
+      <!-- Optional: Google Form embed for Player 4 -->
+      <!-- <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSedzCz31yhqFoT2Wzcf5vqOz9QhFmnwGli6psdoTR973MfM3g/viewform?usp=header"
+              width="100%" height="600" frameborder="0" marginheight="0" marginwidth="0">
+        Loading…
+      </iframe> -->
+    </section>
+  </div>
+  <!-- ======= ROTATE SECTIONS BY CALENDAR WEEK ======= -->
+  <script>
+    // Rotate sections 2–4 once per calendar week
+    (function rotateSectionsByWeek() {
+      const container = document.getElementById('rotating-sections');
+      const sectionIds = ['player2', 'player3', 'player4'];
+      const permutations = [
+        ['player2', 'player3', 'player4'],
+        ['player2', 'player4', 'player3'],
+        ['player3', 'player2', 'player4'],
+        ['player3', 'player4', 'player2'],
+        ['player4', 'player2', 'player3'],
+        ['player4', 'player3', 'player2']
+      ];
+      const baseline = new Date('2025-01-01T00:00:00Z');
+      const now = new Date();
+      const msPerWeek = 7 * 24 * 60 * 60 * 1000;
+      const weeksSince = Math.floor((now - baseline) / msPerWeek);
+      const permIndex = ((weeksSince % permutations.length) + permutations.length) % permutations.length;
+      const orderThisWeek = permutations[permIndex];
+
+      const jumpList = document.getElementById('jump-links');
+      if (jumpList) {
+        const linkMap = {
+          'player2': jumpList.querySelector('a[href="#player2"]')?.parentElement,
+          'player3': jumpList.querySelector('a[href="#player3"]')?.parentElement,
+          'player4': jumpList.querySelector('a[href="#player4"]')?.parentElement
+        };
+        orderThisWeek.forEach(id => {
+          const li = linkMap[id];
+          if (li) jumpList.appendChild(li);
+        });
+      }
+      const sections = {};
+      sectionIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) sections[id] = el;
+      });
+
+      let insertAfter = null;
+      orderThisWeek.forEach(id => {
+        const section = sections[id];
+        if (section) {
+          if (!insertAfter) {
+            container.insertBefore(section, container.firstChild);
+          } else {
+            container.insertBefore(section, insertAfter.nextSibling);
+          }
+          insertAfter = section;
+        }
+      });
+    })();
+  </script>
+  <script>
+    // ===== Room sessions: one session = one visit to the sensory room =====
+    // Stored on the iPad so a session survives reloads (including the midnight refresh).
+    // A session with no listening for SESSION_IDLE_MIN minutes ends by itself, so the next family sees "Inizia sessione".
+    window.RoomSession = (function () {
+      const SESSION_IDLE_MIN = 30;
+      const KEY = 'roomSession';
+      let s = null;                 // {id, startedAt, lastActivity, plays}
+      let confirmTimer = null;
+      function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+      function save() { try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch (e) {} }
+      function newId() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+      function send(name, params) {
+        if (typeof gtag === 'function') gtag('event', name, Object.assign({ code_version: (typeof PAGE_VERSION !== 'undefined' ? PAGE_VERSION : '') }, params));
+      }
+      function anyPlaying() { return [...document.querySelectorAll('audio')].some(a => !a.paused && !a.ended); }
+      function start(type) {
+        s = { id: newId(), startedAt: Date.now(), lastActivity: Date.now(), plays: 0 };
+        save();
+        send('room_session_start', { room_session_id: s.id, start_type: type });
+        render();
+      }
+      function end(reason, at) {
+        if (!s) return;
+        const until = at || Date.now();
+        send('room_session_end', {
+          room_session_id: s.id, end_reason: reason,
+          session_minutes: Math.round((until - s.startedAt) / 6000) / 10,
+          session_plays: s.plays,
+          transport_type: 'beacon'
+        });
+        s = null; save(); render();
+      }
+      function touch(isNewPlay) {
+        if (!s) start('auto');      // someone pressed play without starting a session
+        s.lastActivity = Date.now();
+        if (isNewPlay) s.plays += 1;
+        save();
+      }
+      function fmt(ms) {
+        const t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60;
+        return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(sec).padStart(2, '0');
+      }
+      function render(justEnded) {
+        const on = !!s;
+        document.getElementById('session-idle').hidden = on;
+        document.getElementById('session-active').hidden = !on;
+        document.getElementById('session-bar').classList.toggle('active', on);
+        document.getElementById('session-end-active').hidden = !on;
+        document.getElementById('session-end-done').hidden = on || !justEnded;
+        document.getElementById('session-end-idle').hidden = on || !!justEnded;
+        if (on) document.getElementById('session-clock').textContent = fmt(Date.now() - s.startedAt);
+      }
+      function checkIdle() {
+        if (s && !anyPlaying() && Date.now() - s.lastActivity > SESSION_IDLE_MIN * 60000) end('timeout', s.lastActivity);
+      }
+      function init() {
+        s = load();
+        checkIdle();
+        render();
+        document.getElementById('session-start-btn').addEventListener('click', () => start('button'));
+        document.getElementById('session-end-btn').addEventListener('click', () => { end('button'); render(true); });
+        const nb = document.getElementById('session-new-btn');
+        nb.addEventListener('click', () => {
+          if (!nb.classList.contains('confirm')) {
+            nb.classList.add('confirm'); nb.textContent = 'Toccate di nuovo per confermare';
+            clearTimeout(confirmTimer);
+            confirmTimer = setTimeout(() => { nb.classList.remove('confirm'); nb.textContent = 'Nuova sessione'; }, 4000);
+            return;
+          }
+          clearTimeout(confirmTimer); nb.classList.remove('confirm'); nb.textContent = 'Nuova sessione';
+          allPause(); end('new_session'); start('new_session');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        setInterval(() => { checkIdle(); if (s) document.getElementById('session-clock').textContent = fmt(Date.now() - s.startedAt); }, 1000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkIdle(); render(); } });
+      }
+      function allPause() { document.querySelectorAll('audio').forEach(a => { if (!a.paused) a.pause(); }); }
+      return { init, touch, get id() { return s ? s.id : null; } };
+    })();
+    document.addEventListener('DOMContentLoaded', () => RoomSession.init());
+  </script>
+  <script>
+    // ===== Shared GA helper: direct GA4 events from this page =====
+    // ===== Page version: change this date whenever you upload a new index.html =====
+    const PAGE_VERSION = '2026-12-14b-sessione';
+    function sendGAEvent(eventName, params) {
+      // Every track event belongs to the current room session; playing a track with no session open starts one.
+      if (window.RoomSession && eventName !== 'track_end') RoomSession.touch(eventName === 'track_start');
+      const base = { code_version: PAGE_VERSION };
+      if (window.RoomSession && RoomSession.id) base.room_session_id = RoomSession.id;
+      if (typeof gtag === 'function') {
+        gtag('event', eventName, Object.assign(base, params));
+      }
+    }
+    // Every open player can close its current listen (when another section starts or the page is hidden)
+    const listenClosers = [];
+    function closeAllListens(reason) { listenClosers.forEach(fn => fn(reason)); }
+    // ===== Player configuration data (Italian version; track ids match the English site) =====
+    const players = [
+      {
+        id: 1,
+        title: 'Configurazione',
+        audioElementId: 'audio-1',
+        listElementId: 'track-list-1',
+        tracks: [
+          {
+            id: 'p1_track1',
+            title: 'Configurazione dell’altoparlante',
+            url: 'audio/VO_Intro_IT.mp3'
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Paesaggi sonori naturali',
+        audioElementId: 'audio-2',
+        listElementId: 'track-list-2',
+        tracks: [
+          {
+            id: 'p2_track1',
+            title: 'Suono della natura 1: Lago nella foresta',
+            url: 'audio/Nature9.mp3'
+          },
+          {
+            id: 'p2_track2',
+            title: 'Suono della natura 2: Canto di uccelli e grilli',
+            url: 'audio/Nature5.mp3'
+          },
+          {
+            id: 'p2_track3',
+            title: 'Suono della natura 3: Vento tra gli alberi',
+            url: 'audio/Nature14.mp3'
+          },
+          {
+            id: 'p2_track4',
+            title: 'Suono della natura 4: Tortora',
+            url: 'audio/Nature6.mp3'
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Musica rilassante',
+        audioElementId: 'audio-3',
+        listElementId: 'track-list-3',
+        tracks: [
+          {
+            id: 'p3_track1',
+            title: 'Brano 1: Piano Waves',
+            url: 'audio/Piano6.mp3'
+          },
+          {
+            id: 'p3_track2',
+            title: 'Brano 2: Esplorazione alla chitarra',
+            url: 'audio/Piano_Guitar.mp3'
+          },
+          {
+            id: 'p3_track3',
+            title: 'Brano 3: Piano Stasis',
+            url: 'audio/Piano13.mp3'
+          },
+          {
+            id: 'p3_track4',
+            title: 'Brano 4: Marimba song',
+            url: 'audio/Marimba_alt.mp3'
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Attività ritmiche',
+        audioElementId: 'audio-4',
+        listElementId: 'track-list-4',
+        tracks: [
+          {
+            id: 'p4_vo1',
+            title: 'Come eseguire questa attività: Parte 1',
+            url: 'audio/VO1_IT.mp3'
+          },
+          {
+            id: 'p4_track1',
+            title: 'Attività 1: Marcia delle campane',
+            url: 'audio/Rhythm1.mp3'
+          },
+          {
+            id: 'p4_track2',
+            title: 'Attività 2: arpeggi di marimba',
+            url: 'audio/Rhythm2.mp3'
+          },
+          {
+            id: 'p4_track3',
+            title: 'Attività 3: Jazz rallentato',
+            url: 'audio/Rhythm3.mp3'
+          },
+          {
+            id: 'p4_vo3',
+            title: 'Come eseguire questa attività: Parte 2',
+            url: 'audio/VO3_IT.mp3'
+          },
+          {
+            id: 'p4_track4',
+            title: 'Attività 4: percussioni libere',
+            url: 'audio/Rhythm0.mp3'
+          }
+        ]
+      }
+    ];
+    // ===== Implementation for each player (full tracking on all) =====
+    const allPlayerAudios = [];
+    players.forEach(setupPlayer);
+    function setupPlayer(player) {
+      const audio = document.getElementById(player.audioElementId);
+      const trackList = document.getElementById(player.listElementId);
+      allPlayerAudios.push(audio);
+      let currentTrackIndex = 0;
+      let progressMilestonesSent = new Set();
+      let lastReportedTime = 0;
+      let lastKnownTime = 0;
+      let trackCompleted = false;
+      // FIX: track_start is now emitted from the audio 'play' lifecycle (see the
+      // 'play' listener below), latched with this flag so it fires exactly once per
+      // listen — no matter how playback was started (custom button, native controls,
+      // spacebar, preloaded first track, or auto-advance).
+      let startSent = false;
+      // One "listen" = one play of one track, from start until it ends, is switched or the page closes.
+      let playId = null, listenOpen = false, playedSec = 0, lastT = 0, maxPct = 0;
+      // How the current listen began: 'tapped' (a Riproduci button), 'autoplay' (the previous track ended
+      // and this one followed on its own) or 'player_controls' (the audio bar's own play button).
+      let pendingStartMethod = null, listenStartMethod = null;
+      function newPlayId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+      function endListen(reason) {
+        if (!listenOpen) return;
+        listenOpen = false;
+        const track = getCurrentTrack();
+        sendGAEvent('track_end', {
+          track_id: track.id,
+          track_name: track.title,
+          player_id: player.id,
+          player_title: player.title,
+          play_id: playId,
+          end_reason: reason,
+          start_method: listenStartMethod,
+          listened_seconds: Math.round(playedSec),
+          listened_percent: Math.round(maxPct),
+          transport_type: 'beacon'
+        });
+      }
+      listenClosers.push(endListen);
+      function renderTrackList() {
+        trackList.innerHTML = '';
+        player.tracks.forEach((track, index) => {
+          const li = document.createElement('li');
+          li.textContent = track.title;
+          if (index === currentTrackIndex) li.classList.add('current');
+          const playBtn = document.createElement('button');
+          playBtn.textContent = 'Riproduci';
+          playBtn.addEventListener('click', () => {
+            playTrack(index, 'tapped');
+          });
+          li.appendChild(playBtn);
+          trackList.appendChild(li);
+        });
+      }
+      function updateCurrentTrackHighlight() {
+        [...trackList.children].forEach((li, index) => {
+          li.classList.toggle('current', index === currentTrackIndex);
+        });
+      }
+      function getCurrentTrack() {
+        return player.tracks[currentTrackIndex];
+      }
+      function sendTrackStartEvent(track) {
+        sendGAEvent('track_start', {
+          track_id: track.id,
+          track_name: track.title,
+          player_id: player.id,
+          player_title: player.title,
+          play_id: playId,
+          start_method: listenStartMethod
+        });
+      }
+      function sendTrackProgressEvent(track, percent) {
+        sendGAEvent('track_progress', {
+          track_id: track.id,
+          track_name: track.title,
+          player_id: player.id,
+          player_title: player.title,
+          progress_percent: percent,
+          play_id: playId
+        });
+      }
+      function sendTrackCompleteEvent(track) {
+        sendGAEvent('track_complete', {
+          track_id: track.id,
+          track_name: track.title,
+          player_id: player.id,
+          player_title: player.title,
+          play_id: playId
+        });
+      }
+      function sendTrackListeningProgress(duration, isEnded = false) {
+        const track = getCurrentTrack();
+        if (!track || !duration || isNaN(duration)) return;
+        const listenedSeconds = Math.round(lastKnownTime);
+        const percent = Math.max(
+          0,
+          Math.min(100, Math.round((listenedSeconds / duration) * 100))
+        );
+        sendGAEvent('track_progress_detail', {
+          track_id: track.id,
+          track_name: track.title,
+          player_id: player.id,
+          player_title: player.title,
+          listened_seconds: listenedSeconds,
+          listened_percent: percent,
+          ended: isEnded,
+          play_id: playId
+        });
+        if ((isEnded || percent >= 90) && !trackCompleted) {
+          trackCompleted = true;
+          sendTrackCompleteEvent(track);
+        }
+      }
+      function pauseOtherPlayers() {
+        listenClosers.forEach(fn => { if (fn !== endListen) fn('switched_section'); });
+        allPlayerAudios.forEach(a => {
+          if (a !== audio && !a.paused) {
+            a.pause();
+          }
+        });
+      }
+      function playTrack(index, method) {
+        endListen('switched');
+        pendingStartMethod = method || null;
+        currentTrackIndex = index;
+        const track = getCurrentTrack();
+        progressMilestonesSent.clear();
+        lastReportedTime = 0;
+        lastKnownTime = 0;
+        trackCompleted = false;
+        pauseOtherPlayers();
+        audio.pause();
+        audio.currentTime = 0;
+        audio.src = track.url;
+        audio.load();
+        const onCanPlay = () => {
+          audio.removeEventListener('canplay', onCanPlay);
+          audio.play().catch(err => {
+            console.warn('Audio play error:', err);
+          });
+        };
+        audio.addEventListener('canplay', onCanPlay);
+        updateCurrentTrackHighlight();
+        // FIX: do NOT send track_start here. The 'play' listener below emits it once
+        // playback actually begins, so button plays, native-control plays, and
+        // auto-advance all count consistently (and only once).
+        startSent = false;
+      }
+
+      audio.addEventListener('play', () => {
+        pauseOtherPlayers();
+        // FIX: a play that begins at the very start of a track = a fresh listen.
+        // Re-arm the per-listen counters so native-control replays and the preloaded
+        // first track are counted too (these never go through playTrack()).
+        if (audio.currentTime < 1) {
+          progressMilestonesSent.clear();
+          lastReportedTime = 0;
+          trackCompleted = false;
+          startSent = false;
+        }
+        // Emit exactly one track_start per listen. Guarded by startSent so resuming
+        // after a pause does not double-count.
+        if (!startSent) {
+          endListen('restarted');
+          startSent = true;
+          playId = newPlayId();
+          listenOpen = true;
+          playedSec = 0;
+          maxPct = 0;
+          lastT = audio.currentTime;
+          listenStartMethod = pendingStartMethod || 'player_controls';
+          pendingStartMethod = null;
+          sendTrackStartEvent(getCurrentTrack());
+        }
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        if (!audio.duration || isNaN(audio.duration)) return;
+        const track = getCurrentTrack();
+        const percent = (audio.currentTime / audio.duration) * 100;
+        lastKnownTime = audio.currentTime;
+        const dt = audio.currentTime - lastT;
+        if (dt > 0 && dt < 1.5) playedSec += dt;   // count only real playback, not seeks
+        lastT = audio.currentTime;
+        if (listenOpen) maxPct = Math.max(maxPct, percent);
+        [25, 50, 75].forEach(milestone => {
+          if (percent >= milestone && !progressMilestonesSent.has(milestone)) {
+            progressMilestonesSent.add(milestone);
+            sendTrackProgressEvent(track, milestone);
+          }
+        });
+        if (audio.currentTime - lastReportedTime >= 5) {
+          lastReportedTime = audio.currentTime;
+          sendTrackListeningProgress(audio.duration, false);
+        }
+      });
+      audio.addEventListener('seeked', () => { lastT = audio.currentTime; });
+      audio.addEventListener('pause', () => {
+        if (!audio.duration || isNaN(audio.duration)) return;
+        lastKnownTime = audio.currentTime;
+        sendTrackListeningProgress(audio.duration, false);
+      });
+      audio.addEventListener('ended', () => {
+        if (!audio.duration || isNaN(audio.duration)) return;
+        lastKnownTime = audio.duration;
+        sendTrackListeningProgress(audio.duration, true);
+        maxPct = 100;
+        endListen('ended');
+        if (currentTrackIndex < player.tracks.length - 1) {
+          playTrack(currentTrackIndex + 1, 'autoplay');
+        }
+      });
+      renderTrackList();
+      if (player.tracks.length > 0) {
+        audio.src = player.tracks[0].url;
+      }
+    }
+    // ===== Daily refresh at local midnight, plus a check that this isn't an outdated cached copy =====
+    (function () {
+      const loadedDay = new Date().toDateString();
+      function anyPlaying() {
+        return [...document.querySelectorAll('audio')].some(a => !a.paused && !a.ended);
+      }
+      function freshReload() {
+        // the ?v= makes the iPad fetch a fresh copy instead of reusing a cached one
+        location.replace(location.pathname + '?v=' + Date.now() + location.hash);
+      }
+      function reloadIfNewDay() {
+        if (new Date().toDateString() === loadedDay) return;
+        if (anyPlaying()) { setTimeout(reloadIfNewDay, 60 * 1000); return; } // never interrupt a track
+        freshReload();
+      }
+      function msToMidnight() {
+        const now = new Date(), next = new Date(now);
+        next.setHours(24, 0, 5, 0);
+        return next - now;
+      }
+      (function schedule() { setTimeout(() => { reloadIfNewDay(); schedule(); }, msToMidnight()); })();
+      // iPads pause timers while asleep, so also check whenever the page comes back into view
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reloadIfNewDay(); });
+      window.addEventListener('pageshow', reloadIfNewDay);
+      // If a newer version is live on GitHub, load it (only when nothing is playing)
+      fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.text())
+        .then(t => {
+          const m = t.match(/PAGE_VERSION = '([^']+)'/);
+          if (m && m[1] !== PAGE_VERSION && !anyPlaying()) freshReload();
+        })
+        .catch(() => {});
+      // Close any open listen when the page is hidden or closed
+      window.addEventListener('pagehide', () => closeAllListens('page_closed'));
+      document.addEventListener('visibilitychange', () => { if (document.hidden && !anyPlaying()) closeAllListens('page_hidden'); });
+    })();
+
+    // SPACEBAR TOGGLE – controls whichever audio is focused (or first as fallback)
+    window.addEventListener('keydown', (event) => {
+      const tag = event.target.tagName.toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      if (event.code === 'Space' || event.keyCode === 32) {
+        event.preventDefault();
+        const active = document.activeElement;
+        let audio = null;
+        if (active && active.tagName.toLowerCase() === 'audio') {
+          audio = active;
+        } else {
+          audio = document.querySelector('audio');
+        }
+        if (audio) {
+          if (audio.paused) {
+            audio.play();
+          } else {
+            audio.pause();
+          }
+        }
+      }
+    });
+  </script>
+  <!-- ==================== SESSION END (bottom) ==================== -->
+  <div id="session-end-card" class="session-end-card">
+    <div id="session-end-active" hidden>
+      <p>La visita è finita?</p>
+      <button type="button" id="session-end-btn" class="session-end-btn">Termina sessione</button>
+    </div>
+    <p id="session-end-done" class="session-done" hidden>Sessione terminata. Grazie!</p>
+    <p id="session-end-idle" hidden>Nessuna sessione in corso. Per iniziare, toccate «Inizia sessione» in alto.</p>
+  </div>
+  <p style="margin-top: 2rem; font-size: 0.9rem; color: #555;">
+    In caso di difficoltà tecniche con questo sito, o se qualcosa non sembra funzionare correttamente,
+    contattare il Dott. Alessandro Morganti all’indirizzo
+    <a href="mailto:a.morganti.md@gmail.com">a.morganti.md@gmail.com</a>.
+  </p>
+</body>
+</html>

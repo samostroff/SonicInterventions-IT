@@ -212,7 +212,7 @@
   <script>
     // ===== Shared GA helper: direct GA4 events from this page =====
     // ===== Page version: change this date whenever you upload a new index.html =====
-    const PAGE_VERSION = '2026-12-14b';
+    const PAGE_VERSION = '2026-12-14c';
     function sendGAEvent(eventName, params) {
       if (typeof gtag === 'function') {
         gtag('event', eventName, Object.assign({ code_version: PAGE_VERSION }, params));
@@ -496,7 +496,9 @@
         }
         // Emit exactly one track_start per listen. Guarded by startSent so resuming
         // after a pause does not double-count.
-        if (!startSent) {
+        // A new listen also starts when playback resumes after its listen was closed
+        // (for example the session was ended or the page was hidden while paused).
+        if (!startSent || !listenOpen) {
           endListen('restarted');
           startSent = true;
           playId = newPlayId();

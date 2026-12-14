@@ -302,7 +302,10 @@
         s = null; save(); render();
       }
       function touch(isNewPlay) {
-        if (!s) start('auto');      // someone pressed play without starting a session
+        if (!s) {
+          if (!isNewPlay) return;     // audio still running after a session ended doesn't open a new one
+          start('auto');              // someone pressed play without starting a session
+        }
         s.lastActivity = Date.now();
         if (isNewPlay) s.plays += 1;
         save();
@@ -329,7 +332,7 @@
         checkIdle();
         render();
         document.getElementById('session-start-btn').addEventListener('click', () => start('button'));
-        document.getElementById('session-end-btn').addEventListener('click', () => { end('button'); render(true); });
+        document.getElementById('session-end-btn').addEventListener('click', () => { stopListening(); end('button'); render(true); });
         const nb = document.getElementById('session-new-btn');
         nb.addEventListener('click', () => {
           if (!nb.classList.contains('confirm')) {
@@ -339,13 +342,15 @@
             return;
           }
           clearTimeout(confirmTimer); nb.classList.remove('confirm'); nb.textContent = 'Nuova sessione';
-          allPause(); end('new_session'); start('new_session');
+          stopListening(); end('new_session'); start('new_session');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         });
         setInterval(() => { checkIdle(); if (s) document.getElementById('session-clock').textContent = fmt(Date.now() - s.startedAt); }, 1000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkIdle(); render(); } });
       }
       function allPause() { document.querySelectorAll('audio').forEach(a => { if (!a.paused) a.pause(); }); }
+      // Ending a session closes any open listen inside that session, then stops the audio.
+      function stopListening() { if (typeof closeAllListens === 'function') closeAllListens('session_ended'); allPause(); }
       return { init, touch, get id() { return s ? s.id : null; } };
     })();
     document.addEventListener('DOMContentLoaded', () => RoomSession.init());
@@ -353,7 +358,7 @@
   <script>
     // ===== Shared GA helper: direct GA4 events from this page =====
     // ===== Page version: change this date whenever you upload a new index.html =====
-    const PAGE_VERSION = '2026-12-14b-sessione';
+    const PAGE_VERSION = '2026-12-14c-sessione';
     function sendGAEvent(eventName, params) {
       // Every track event belongs to the current room session; playing a track with no session open starts one.
       if (window.RoomSession && eventName !== 'track_end') RoomSession.touch(eventName === 'track_start');
@@ -641,7 +646,9 @@
         }
         // Emit exactly one track_start per listen. Guarded by startSent so resuming
         // after a pause does not double-count.
-        if (!startSent) {
+        // A new listen also starts when playback resumes after its listen was closed
+        // (for example the session was ended or the page was hidden while paused).
+        if (!startSent || !listenOpen) {
           endListen('restarted');
           startSent = true;
           playId = newPlayId();
